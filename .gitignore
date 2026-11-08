@@ -218,3 +218,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Ignore all downloaded and generated data files
+/data/**
+
+# Allow Git to track the folder structure
+!/data/**/
+
+# Keep .gitkeep files in every data subdirectory
+!/data/**/.gitkeep
