@@ -30,6 +30,9 @@ sources = {
     
     "NPS_unit_list.xlsx":
         "https://www.nps.gov/aboutus/foia/upload/NPS-Unit-List.xlsx",
+
+    "NPS_Price_pass_dat.json":
+        "https://developer.nps.gov/api/v1/feespasses?q=price&api_key=CNndHpR8tq7q87GktHJzFMFNpr6Q77bmFtDkDpKK"
 }
 
 # Download each file and save it to the raw data folder.
