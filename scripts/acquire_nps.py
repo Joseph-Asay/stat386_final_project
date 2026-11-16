@@ -2,6 +2,8 @@ from pathlib import Path
 
 import requests
 
+import os
+
 # -------------------------------------------------------
 # NPS Visitor Use Statistics - Data Acquisition
 #
@@ -32,7 +34,7 @@ sources = {
         "https://www.nps.gov/aboutus/foia/upload/NPS-Unit-List.xlsx",
 
     "NPS_Price_pass_dat.json":
-        "https://developer.nps.gov/api/v1/feespasses?q=price&api_key=CNndHpR8tq7q87GktHJzFMFNpr6Q77bmFtDkDpKK"
+        "https://developer.nps.gov/api/v1/feespasses?q=price",
 }
 
 # Download each file and save it to the raw data folder.
@@ -40,7 +42,13 @@ for filename, url in sources.items():
 
     # Request the file from the NPS server.
     # The timeout prevents the request from hanging indefinitely.
-    response = requests.get(url, timeout=120)
+
+    headers = {}
+
+    if filename == "NPS_Price_pass_dat.json":
+        headers["X-Api-Key"] = os.environ["NPS_API_KEY"]
+
+    response = requests.get(url, headers=headers, timeout=120)
 
     # Raise an exception if the server returns an HTTP error.
     response.raise_for_status()
