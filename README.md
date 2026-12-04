@@ -25,3 +25,12 @@ uv run python scripts/process_data.py
 Both datasets cover 1979–2025, include full park names and descriptive statistic names, and follow the `snake_case` column naming convention.
 
 These datasets are ready to be merged with our additional data sources.
+
+# variables of interest from processed data set
+
+-recreation
+-non-recreation(make standardized rates for each using total visits(maybe))
+-non-recreation visits
+-backcountry_overnight_stays
+-nps_operated_campground_rv_overnight_stays
+-nps_operated_campground_tent_overnight_stays
