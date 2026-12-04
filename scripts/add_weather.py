@@ -74,7 +74,11 @@ for park in geographic_coverage:
     # and store its latitude and longitude.
     park_coordinates[code] = {
         "latitude": (north + south) / 2,
-        "longitude": (east + west) / 2
+        "longitude": (east + west) / 2,
+        "lat_north": north,
+        "lat_south": south,
+        "lon_east": east,
+        "lon_west": west
     }
 
 # Verify that coordinates exist for all five parks.
