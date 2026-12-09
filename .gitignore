@@ -227,3 +227,5 @@ __marimo__/
 
 # Keep .gitkeep files in every data subdirectory
 !/data/**/.gitkeep
+/.quarto/
+**/*.quarto_ipynb
