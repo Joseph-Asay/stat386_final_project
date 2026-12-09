@@ -51,6 +51,7 @@ weather.isna().mean().sort_values(ascending=False).to_frame("share_missing")
 keep = ['year', 'month', 'park_name','backcountry_overnight_stays', 'recreation_visits', 'recreation_visitor_hours', 'avg_daily_high_temp_f', 'avg_daily_low_temp_f', 'total_precipitation_in', 'avg_wind_speed_mph', 'snow_water_equivalent_in', 'soil_moisture_in', 'estimated_relative_humidity_pct']
 
 weather_cleaned = weather[keep]
+
 ```
 
 For each step, give what you did and why it is defensible.
