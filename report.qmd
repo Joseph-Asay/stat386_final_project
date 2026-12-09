@@ -1,0 +1,210 @@
+---
+title: "How Does Weather Impact Visitation in Utah National Parks"
+author: "Coltran Ventura, Joey Asay"
+date: today
+format: typst
+---
+
+## 1. Motivating Question
+
+**Question:** \[What are driving weather factors that can be used to meaningfully explain visitation in Utah nation parks?\]
+
+**Why it matters:** This is an important question for the national parks services for what type of activity to expect at national parks in utah. These findings may also inform the visitor who is hoping to avoid the crowd.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import plotly.express as px
+
+weather = pd.read_csv('data/processed/utah_parks_monthly.csv')
+
+sns.set_theme(style="whitegrid")
+```
+
+## 2. Data Description
+
+- **Source:** \[Name, URL, who collected it, date accessed\]
+- **Unit of observation:** \[What does one row represent?\]
+- **Time span and coverage:** \[Dates, regions, population\]
+- **Key variables:** \[Variable, meaning, units\]
+
+## 3. Data Inspection
+
+```{python}
+weather.shape
+weather.head()
+weather.info()
+info = weather.describe(include="all").T
+```
+
+```{python}
+# Missingness by column (share missing)
+weather.isna().mean().sort_values(ascending=False).to_frame("share_missing")
+```
+
+**What I noticed:** \[Missing data patterns, odd values, units, coverage gaps, anything that surprised you.\]
+
+## 4. Cleaning and Transformation
+
+```{python}
+keep = ['year', 'month', 'park_name','backcountry_overnight_stays', 'recreation_visits', 'recreation_visitor_hours', 'avg_daily_high_temp_f', 'avg_daily_low_temp_f', 'total_precipitation_in', 'avg_wind_speed_mph', 'snow_water_equivalent_in', 'soil_moisture_in', 'estimated_relative_humidity_pct']
+
+weather_cleaned = weather[keep]
+```
+
+For each step, give what you did and why it is defensible.
+
+| Step | Action | Rows affected | Justification |
+|------------------|------------------|------------------|--------------------------------|
+| 1 | \[e.g., dropped rows with missing outcome\] | \[n, %\] | \[Why this is reasonable and what bias it might add\] |
+| 2 | \[e.g., converted units\] |  |  |
+| 3 | \[e.g., removed outliers above X\] |  | \[Error vs. real extreme?\] |
+| 4 | \[e.g., created rate = count / exposure\] |  |  |
+
+**Sensitivity check:** \[Does your conclusion change if you skip or alter a cleaning step?\]
+
+## 5. Summary Statistics
+
+**Group sizes and denominators:** \[Report n for every group. Say whether counts need to become rates, and what the denominator is (population, area, time, number of games, observation days).\]
+
+## 6. Exploration and Visualizations
+
+```{python}
+fig = px.scatter(
+    weather, 
+    x="month", 
+    y="avg_daily_high_temp_f", 
+    color = 'park_name',
+    title="Monthly Temperature in Utah Parks"
+)
+
+fig.show()
+# this shows that temperature peaks in the middle months and drops off at the tail ends of the year
+
+fig1 = px.scatter(
+    weather, 
+    x = "avg_daily_high_temp_f",
+    y = 'recreation_visits',
+    trendline="ols",
+    trendline_color_override="red",
+    title='Daily Temp vs Recreation Visits'
+)
+
+fig1.show()
+
+fig2 = px.scatter(
+    weather, 
+    x = "total_precipitation_in",
+    y = 'recreation_visits',
+    trendline="ols",
+    trendline_color_override="red",
+    title='Daily Temp vs Recreation Visits'
+)
+
+fig2.show()
+
+```
+
+```{python}
+mean_month = (
+    weather.groupby(["year"], as_index=False)["recreation_visits"]
+    .mean()
+)
+
+fig3 = px.line(mean_month, 
+    x="year", 
+    y="recreation_visits", 
+    markers=True, 
+    title = 'Mean Recreation Visits Over Time')
+
+fig3.show()
+```
+
+```{python}
+fig4 = sns.boxplot(data=weather, x="park_name", y="recreation_visits", 
+hue = 'park_name',
+legend= True
+)
+fig4.set(xticklabels=[], xlabel=None)
+fig4.tick_params(bottom=False)
+```
+
+### 6.2 Comparison across groups
+
+```{python}
+weather_cols = [
+    'avg_daily_high_temp_f', 'avg_daily_low_temp_f', 'total_precipitation_in', 'avg_wind_speed_mph', 'snow_water_equivalent_in', 'soil_moisture_in', 'estimated_relative_humidity_pct'
+]
+
+
+# Keep recreation_visits as an ID column during melt
+weather_long = weather.melt(
+    id_vars=["recreation_visits"],
+    value_vars=weather_cols,
+    var_name="metric",
+    value_name="value"
+)
+
+# Plot recreation_visits (y) against each weather metric's value (x) in a 3x3 grid
+g = sns.lmplot(
+    data=weather_long,
+    x="value",
+    y="recreation_visits",
+    col="metric",
+    col_wrap=3,
+    sharex=False,
+    ci = None,
+    scatter_kws={"alpha": 0.5},       # Controls scatter dot transparency
+    line_kws={"color": "red"}         # Optional: makes the trendline stand out
+)
+
+g.set_titles("{col_name}")
+g.set_axis_labels("Weather Value", "Recreation Visits")
+plt.tight_layout()
+plt.show()
+
+```
+
+\[What differs? By how much? Does n differ a lot between groups?\]
+
+### 6.3 Change over time or relationship between variables
+
+```{python}
+```
+
+\[Trend, seasonality, breaks, and whether the data collection changed.\]
+
+### 6.4 Rates, not just counts
+
+```{python}
+
+```
+
+\[Compare the rate picture with the raw-count picture. Does the conclusion change?\]
+
+### 6.5 Correlations (optional)
+
+```{python}
+
+```
+
+## 7. Answering the Question
+
+**Main finding:** \[One or two sentences that answer the motivating question directly.\]
+
+**Evidence:** \[Point to specific figures and numbers from Section 6.\]
+
+**Size of the effect:** \[Is the difference large enough to matter in practice, not only visible?\]
+
+## 8. Optional: Machine Learning
+
+*Delete this section if not used.*
+
+- **Purpose:** \[Prediction or pattern discovery, and why it helps your question.\]
+- **Baseline:** \[Mean, majority class, or simple regression.\]
+
+```{python}
+```
+
+\*\*Evaluation:
