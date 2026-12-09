@@ -1,5 +1,7 @@
 # Utah National Parks: Weather and Visitation
 
+**Project Website:** [View our project on GitHub Pages](https://joseph-asay.github.io/stat386_final_project/)
+
 ## Project Overview
 
 This project investigates the relationship between weather conditions and recreational visitation across Utah's five national parks:
