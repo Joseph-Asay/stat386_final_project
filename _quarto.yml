@@ -1,0 +1,23 @@
+project:
+  type: website
+  output-dir: docs
+  render:
+    - "*.qmd"
+
+website:
+  title: "Utah National Parks"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: report.qmd
+        text: Technical Report
+      - href: documentation.qmd
+        text: Package Documentation
+      - href: tutorial.qmd
+        text: Tutorial
+
+format:
+  html:
+    theme: cosmo
+    toc: true
