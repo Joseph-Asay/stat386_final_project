@@ -41,45 +41,73 @@ info = weather.describe(include="all").T
 ```{python}
 # Missingness by column (share missing)
 weather.isna().mean().sort_values(ascending=False).to_frame("share_missing")
+weather.dtypes
 ```
 
-**What I noticed:** \[Missing data patterns, odd values, units, coverage gaps, anything that surprised you.\]
+**What I noticed:** There are two only columns missing data. For those two coluns the amount missing is less than 1%. We have sufficent data to perform an analysis. All our data is numeric except for the park names
 
 ## 4. Cleaning and Transformation
 
 ```{python}
-keep = ['year', 'month', 'park_name','backcountry_overnight_stays', 'recreation_visits', 'recreation_visitor_hours', 'avg_daily_high_temp_f', 'avg_daily_low_temp_f', 'total_precipitation_in', 'avg_wind_speed_mph', 'snow_water_equivalent_in', 'soil_moisture_in', 'estimated_relative_humidity_pct']
+keep = ['year', 'month', 'park_name','backcountry_overnight_stays', 'recreation_visits', 'recreation_visitor_hours', 'avg_daily_high_temp_f', 'avg_daily_low_temp_f', 'total_precipitation_in', 'avg_wind_speed_mph', 'snow_water_equivalent_in', 'soil_moisture_in', 'estimated_relative_humidity_pct', 'total_overnight_stays','total_visits_recreation_plus_non_recreation']
+
 
 weather_cleaned = weather[keep]
 
+weather_cleaned = weather_cleaned.rename(
+    columns={"total_visits_recreation_plus_non_recreation": "total_visits"}
+)
+
+
+weather_cleaned["month"] = weather_cleaned["month"].astype("category")
 ```
 
 For each step, give what you did and why it is defensible.
 
 | Step | Action | Rows affected | Justification |
 |------------------|------------------|------------------|--------------------------------|
-| 1 | \[e.g., dropped rows with missing outcome\] | \[n, %\] | \[Why this is reasonable and what bias it might add\] |
+| 1 | \[e.g., dropped rows with missing outcome\] | \[0, %\] | \[Why this is reasonable and what bias it might add\] |
 | 2 | \[e.g., converted units\] |  |  |
 | 3 | \[e.g., removed outliers above X\] |  | \[Error vs. real extreme?\] |
 | 4 | \[e.g., created rate = count / exposure\] |  |  |
-
-**Sensitivity check:** \[Does your conclusion change if you skip or alter a cleaning step?\]
 
 ## 5. Summary Statistics
 
 **Group sizes and denominators:** \[Report n for every group. Say whether counts need to become rates, and what the denominator is (population, area, time, number of games, observation days).\]
 
+```{python}
+def stay_rates(df):
+    df = df.copy()
+    key_cols = ["total_overnight_stays", "total_visits"]
+    key_words = ["stays", "visits"]
+
+    for col_name, col_data in df.items():
+        if col_name in key_cols:
+            continue
+        if key_words[0] in col_name:
+            df[col_name] = col_data / df[key_cols[0]]
+        elif key_words[1] in col_name:
+            df[col_name] = col_data / df[key_cols[1]]
+
+    return df
+
+weather_cleaned_w_rates = stay_rates(weather_cleaned)
+
+## use in package
+```
+
 ## 6. Exploration and Visualizations
 
 ```{python}
 fig = px.scatter(
-    weather, 
-    x="month", 
-    y="avg_daily_high_temp_f", 
-    color = 'park_name',
-    title="Monthly Temperature in Utah Parks"
+    weather_cleaned.reset_index(drop=True),
+    x="month",
+    y="avg_daily_high_temp_f",
+    color="park_name",
+    color_discrete_sequence=px.colors.qualitative.Plotly,
+    title="Monthly Temperature in Utah Parks",
 )
-
+fig.update_traces(marker=dict(size=8))
 fig.show()
 # this shows that temperature peaks in the middle months and drops off at the tail ends of the year
 
@@ -138,13 +166,11 @@ weather_cols = [
     'avg_daily_high_temp_f', 'avg_daily_low_temp_f', 'total_precipitation_in', 'avg_wind_speed_mph', 'snow_water_equivalent_in', 'soil_moisture_in', 'estimated_relative_humidity_pct'
 ]
 
-
-# Keep recreation_visits as an ID column during melt
 weather_long = weather.melt(
-    id_vars=["recreation_visits"],
-    value_vars=weather_cols,
-    var_name="metric",
-    value_name="value"
+    id_vars=["recreation_visits", "park_name"],
+    value_vars = weather_cols,
+    var_name = "metric",
+    value_name = "value", 
 )
 
 # Plot recreation_visits (y) against each weather metric's value (x) in a 3x3 grid
@@ -152,12 +178,13 @@ g = sns.lmplot(
     data=weather_long,
     x="value",
     y="recreation_visits",
+    hue="park_name",
     col="metric",
     col_wrap=3,
     sharex=False,
-    ci = None,
-    scatter_kws={"alpha": 0.5},       # Controls scatter dot transparency
-    line_kws={"color": "red"}         # Optional: makes the trendline stand out
+    ci=None,
+    fit_reg=False,
+    scatter_kws={"alpha": 0.5},
 )
 
 g.set_titles("{col_name}")
