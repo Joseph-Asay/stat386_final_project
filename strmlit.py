@@ -45,6 +45,23 @@ weather_cols = [
     'estimated_relative_humidity_pct'
 ]
 
+visitotime = px.strip(
+    filtered_w,
+    x = "month",
+    y = 'recreation_visits',
+    color = 'park_name',
+    stripmode='group',
+    title = 'monthly visitation totals'
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.plotly_chart(fig, use_container_width=True)
+
+with col2:
+    st.plotly_chart(visitotime, use_container_width=True)
+
 # Plot recreation_visits (y) against each weather metric's value (x) in a 3x3 grid
 min_value = int(filtered_w['recreation_visits'].min())
 max_value = int(filtered_w['recreation_visits'].max())
@@ -69,7 +86,7 @@ fig1s = sns.lmplot(
     col_wrap=3,
     sharex=False,
     ci=None,
-    fit_reg=False,
+    fit_reg=(len(park) == 1),
     legend = False,
     scatter_kws={"alpha": 0.5},
 )
@@ -77,11 +94,5 @@ fig1s = sns.lmplot(
 fig1s.set_titles("{col_name}")
 fig1s.set_axis_labels("Weather Value", "Recreation Visits")
 fig1s.figure.tight_layout()
+st.pyplot(fig1s.figure)
 
-col1, col2 = st.columns(2)
-
-with col1:
-    st.plotly_chart(fig, use_container_width=True)
-
-with col2:
-    st.pyplot(fig1s.figure)
