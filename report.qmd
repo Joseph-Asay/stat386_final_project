@@ -229,7 +229,7 @@ weather_cleaned_w_rates = stay_rates(weather_cleaned)
 cr = count_rates(weather_cleaned)
 ```
 
-
+```{python}
 visits_park = sns.histplot(
     data = weather_cleaned,
     x = 'park_name',
