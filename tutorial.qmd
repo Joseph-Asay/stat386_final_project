@@ -1,5 +1,219 @@
+
 ---
 title: "Package Tutorial"
+jupyter: python3
+execute:
+  echo: true
 ---
 
-Coming soon.
+## Introduction
+
+This tutorial demonstrates how to use the `utah_parks` Python package to explore the relationship between weather and recreational visitation at Utah's five national parks.
+
+We will load and prepare the data, filter observations, calculate summary statistics, normalize visitation counts, examine correlations, and create interactive visualizations.
+
+## Installation
+
+Clone the project's GitHub repository and navigate to the project directory in your terminal.
+
+Install the package and its dependencies using uv:
+
+```bash
+uv sync
+```
+
+The prepared dataset is available separately from the installed package in the project's data directory.
+
+## 1. Import the Package
+
+All nine public functions can be imported directly from `utah_parks`.
+
+```{python}
+from utah_parks import (
+    load_data,
+    clean_data,
+    stay_rates,
+    count_rates,
+    filter_data,
+    summarize_data,
+    weather_correlations,
+    plot_trends,
+    plot_weather_relationship,
+)
+```
+
+## 2. Load the Dataset
+
+The prepared dataset combines monthly National Park Service visitation records with TerraClimate weather measurements from January 1979 through December 2025.
+
+```{python}
+df = load_data("data/processed/utah_parks_monthly.parquet")
+
+print(f"Observations: {df.shape[0]}")
+print(f"Variables: {df.shape[1]}")
+
+df.head()
+```
+
+Each observation represents one national park during one calendar month.
+
+## 3. Prepare the Data
+
+The `clean_data()` function selects relevant analysis variables, standardizes park names, renames the total visits column, and converts month to a categorical variable.
+
+```{python}
+cleaned = clean_data(df)
+
+cleaned.head()
+```
+
+The original dataset remains unchanged, allowing users to access additional variables when needed.
+
+## 4. Filter Observations
+
+Suppose we are interested in comparing Arches and Zion during the summer months from 2020 through 2025.
+
+The `filter_data()` function allows us to specify parks, years, and months.
+
+```{python}
+summer = filter_data(
+    cleaned,
+    parks=["Arches", "Zion"],
+    start_year=2020,
+    end_year=2025,
+    months=[6, 7, 8]
+)
+
+print(f"Selected observations: {len(summer)}")
+
+summer.head()
+```
+
+## 5. Calculate Summary Statistics
+
+We can compare typical recreational visitation and average daily high temperatures between the two selected parks.
+
+```{python}
+summarize_data(
+    summer,
+    variables=[
+        "recreation_visits",
+        "avg_daily_high_temp_f"
+    ],
+    group_by="park_name",
+    stats=["count", "mean", "std", "min", "max"]
+).round(2)
+```
+
+The function supports customizable variables, grouping columns, and summary statistics.
+
+## 6. Calculate Visitation and Overnight Stay Proportions
+
+The `stay_rates()` function converts individual visitation and overnight stay counts into proportions of their respective totals.
+
+```{python}
+rates = stay_rates(cleaned)
+
+rates[[
+    "park_name",
+    "year",
+    "month",
+    "backcountry_overnight_stays",
+    "recreation_visits"
+]].head()
+```
+
+Although the transformed columns retain their original names, they now represent proportions rather than counts.
+
+Observations with zero denominators produce missing values because their proportions are undefined.
+
+## 7. Normalize Visitation Across Parks
+
+Utah's national parks receive substantially different numbers of visitors. Comparing raw visitation counts can therefore make relative visitation patterns difficult to distinguish.
+
+The `count_rates()` function expresses monthly recreational visitation per 1,000 total recreational visits within each park over the supplied time period.
+
+```{python}
+normalized = count_rates(cleaned)
+
+normalized.head()
+```
+
+We can verify that each park's normalized visitation sums to 1,000.
+
+```{python}
+normalized.sum()
+```
+
+This normalization allows us to compare the distribution of visitation over time across parks with different overall visitation levels.
+
+## 8. Examine Weather Correlations
+
+We can investigate the relationship between weather and recreational visitation separately for each national park.
+
+```{python}
+correlations = weather_correlations(
+    cleaned,
+    weather_variables=[
+        "avg_daily_high_temp_f",
+        "total_precipitation_in",
+        "snow_water_equivalent_in"
+    ]
+)
+
+correlations.round(3)
+```
+
+Temperature exhibits a positive correlation with recreational visitation across all five national parks. Snow water equivalent exhibits a negative correlation, while precipitation generally has a weaker negative relationship.
+
+These correlations do not control for seasonality, historical visitation trends, or other confounding variables and should not be interpreted as causal relationships.
+
+## 9. Visualize Historical Visitation Trends
+
+The `plot_trends()` function creates interactive line plots for selected variables.
+
+To make the visualization easier to interpret, we will focus on the six most recent years in the dataset.
+
+```{python}
+recent = filter_data(cleaned, start_year=2020)
+
+plot_trends(
+    recent,
+    variable="recreation_visits",
+    title="Monthly Recreational Visitation, 2020–2025"
+)
+```
+
+The visualization reveals recurring seasonal visitation patterns and differences in visitation levels between the parks.
+
+Users can interact with the legend, zoom into specific time periods, and hover over individual observations.
+
+## 10. Visualize Weather and Visitation Relationships
+
+The `plot_weather_relationship()` function creates an interactive scatterplot comparing a weather variable with a selected target variable.
+
+```{python}
+plot_weather_relationship(
+    cleaned,
+    weather_variable="avg_daily_high_temp_f",
+    target="recreation_visits",
+    title="Temperature and Recreational Visitation"
+)
+```
+
+The visualization illustrates the positive association between warmer temperatures and recreational visitation. However, visitation patterns differ across parks, and temperature alone does not explain all variation in visitation.
+
+## Conclusion
+
+This tutorial demonstrated how the `utah_parks` package can be used to:
+
+- Load and prepare historical national parks data.
+- Filter observations by park and time period.
+- Calculate descriptive statistics.
+- Normalize visitation and overnight stay measurements.
+- Investigate correlations between weather and visitation.
+- Create interactive visualizations.
+
+Together, these functions provide a reusable foundation for exploring historical visitation patterns and their relationships with weather conditions.
+
+See the Package Documentation page for additional details about function arguments, return types, assumptions, and limitations.

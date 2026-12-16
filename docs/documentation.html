@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -121,8 +156,39 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a></li>
+  <li><a href="#imports" id="toc-imports" class="nav-link" data-scroll-target="#imports">Imports</a></li>
+  <li><a href="#data-loading" id="toc-data-loading" class="nav-link" data-scroll-target="#data-loading">Data Loading</a>
+  <ul class="collapse">
+  <li><a href="#load_data" id="toc-load_data" class="nav-link" data-scroll-target="#load_data"><code>load_data()</code></a></li>
+  </ul></li>
+  <li><a href="#data-wrangling" id="toc-data-wrangling" class="nav-link" data-scroll-target="#data-wrangling">Data Wrangling</a>
+  <ul class="collapse">
+  <li><a href="#clean_data" id="toc-clean_data" class="nav-link" data-scroll-target="#clean_data"><code>clean_data()</code></a></li>
+  <li><a href="#stay_rates" id="toc-stay_rates" class="nav-link" data-scroll-target="#stay_rates"><code>stay_rates()</code></a></li>
+  <li><a href="#count_rates" id="toc-count_rates" class="nav-link" data-scroll-target="#count_rates"><code>count_rates()</code></a></li>
+  <li><a href="#filter_data" id="toc-filter_data" class="nav-link" data-scroll-target="#filter_data"><code>filter_data()</code></a></li>
+  </ul></li>
+  <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis">Analysis</a>
+  <ul class="collapse">
+  <li><a href="#summarize_data" id="toc-summarize_data" class="nav-link" data-scroll-target="#summarize_data"><code>summarize_data()</code></a></li>
+  <li><a href="#weather_correlations" id="toc-weather_correlations" class="nav-link" data-scroll-target="#weather_correlations"><code>weather_correlations()</code></a></li>
+  </ul></li>
+  <li><a href="#visualization" id="toc-visualization" class="nav-link" data-scroll-target="#visualization">Visualization</a>
+  <ul class="collapse">
+  <li><a href="#plot_trends" id="toc-plot_trends" class="nav-link" data-scroll-target="#plot_trends"><code>plot_trends()</code></a></li>
+  <li><a href="#plot_weather_relationship" id="toc-plot_weather_relationship" class="nav-link" data-scroll-target="#plot_weather_relationship"><code>plot_weather_relationship()</code></a></li>
+  </ul></li>
+  <li><a href="#testing" id="toc-testing" class="nav-link" data-scroll-target="#testing">Testing</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -146,9 +212,445 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Coming soon.</p>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>The <code>utah_parks</code> Python package provides reusable functions for loading, cleaning, transforming, analyzing, and visualizing historical visitation and weather data for Utah’s five national parks.</p>
+<p>The package is organized into four modules:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>data</code></td>
+<td>Data loading</td>
+</tr>
+<tr class="even">
+<td><code>wrangling</code></td>
+<td>Data cleaning, normalization, and filtering</td>
+</tr>
+<tr class="odd">
+<td><code>analysis</code></td>
+<td>Summary statistics and correlation analysis</td>
+</tr>
+<tr class="even">
+<td><code>visualization</code></td>
+<td>Interactive visualizations</td>
+</tr>
+</tbody>
+</table>
+<p>All nine public functions can be imported directly from <code>utah_parks</code>.</p>
+</section>
+<section id="installation" class="level2">
+<h2 class="anchored" data-anchor-id="installation">Installation</h2>
+<p>Clone the project repository, navigate to the project directory, and run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This installs the package and its dependencies in the project’s virtual environment.</p>
+</section>
+<section id="imports" class="level2">
+<h2 class="anchored" data-anchor-id="imports">Imports</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> utah_parks <span class="im">import</span> (</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    load_data,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    clean_data,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    stay_rates,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    count_rates,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    filter_data,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    summarize_data,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    weather_correlations,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    plot_trends,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    plot_weather_relationship,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="data-loading" class="level2">
+<h2 class="anchored" data-anchor-id="data-loading">Data Loading</h2>
+<section id="load_data" class="level3">
+<h3 class="anchored" data-anchor-id="load_data"><code>load_data()</code></h3>
+<p>Loads a prepared dataset from a CSV or Parquet file.</p>
+<p><strong>Syntax</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>load_data(path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>path</code></td>
+<td>str or Path</td>
+<td>Path to a CSV or Parquet file.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> <code>pandas.DataFrame</code></p>
+<p><strong>Assumptions:</strong> The file exists and is a supported file format. Unsupported formats raise a <code>ValueError</code>.</p>
+<p><strong>Example</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> load_data(<span class="st">"data/processed/utah_parks_monthly.parquet"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="data-wrangling" class="level2">
+<h2 class="anchored" data-anchor-id="data-wrangling">Data Wrangling</h2>
+<section id="clean_data" class="level3">
+<h3 class="anchored" data-anchor-id="clean_data"><code>clean_data()</code></h3>
+<p>Prepares the merged national parks dataset for exploratory analysis by selecting 15 relevant variables, standardizing park names, renaming the total visits column, and converting month to a categorical variable.</p>
+<p><strong>Syntax</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>clean_data(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>DataFrame</td>
+<td>Original merged visitation and weather dataset.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> <code>pandas.DataFrame</code></p>
+<p><strong>Assumptions:</strong> The input contains the required columns from the project’s merged dataset. The original DataFrame is not modified.</p>
+<p><strong>Example</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>cleaned <span class="op">=</span> clean_data(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="stay_rates" class="level3">
+<h3 class="anchored" data-anchor-id="stay_rates"><code>stay_rates()</code></h3>
+<p>Converts individual overnight stay and visitation counts into proportions of their respective totals.</p>
+<p><strong>Syntax</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>stay_rates(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>DataFrame</td>
+<td>Dataset containing total overnight stays, total visits, and corresponding count variables.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> <code>pandas.DataFrame</code></p>
+<p><strong>Assumptions:</strong> Input variables contain original counts. Total columns remain unchanged, and zero denominators produce missing values. Transformed columns retain their original names but represent proportions rather than counts.</p>
+<p><strong>Example</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>rates <span class="op">=</span> stay_rates(cleaned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="count_rates" class="level3">
+<h3 class="anchored" data-anchor-id="count_rates"><code>count_rates()</code></h3>
+<p>Normalizes monthly recreational visitation within each park to allow comparisons between parks with different overall visitation levels.</p>
+<p>Each monthly count is divided by the park’s total recreational visitation across the supplied observations and multiplied by 1,000.</p>
+<p><strong>Syntax</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>count_rates(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>DataFrame</td>
+<td>Dataset containing year, month, park name, and recreational visitation counts.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> <code>pandas.DataFrame</code> in wide format, indexed by year and month, with one column per park.</p>
+<p><strong>Assumptions:</strong> Recreational visitation must be represented by raw counts, not proportions. Each park with a positive total will have normalized values summing to 1,000 across the supplied observations.</p>
+<p><strong>Example</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>normalized <span class="op">=</span> count_rates(cleaned)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="filter_data" class="level3">
+<h3 class="anchored" data-anchor-id="filter_data"><code>filter_data()</code></h3>
+<p>Filters observations by national park, year range, and calendar month.</p>
+<p><strong>Syntax</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>filter_data(df, parks<span class="op">=</span><span class="va">None</span>, start_year<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>            end_year<span class="op">=</span><span class="va">None</span>, months<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>DataFrame</td>
+<td>National parks dataset.</td>
+</tr>
+<tr class="even">
+<td><code>parks</code></td>
+<td>str or list</td>
+<td>Park names to include, case-insensitive.</td>
+</tr>
+<tr class="odd">
+<td><code>start_year</code></td>
+<td>int</td>
+<td>Earliest year to include.</td>
+</tr>
+<tr class="even">
+<td><code>end_year</code></td>
+<td>int</td>
+<td>Latest year to include.</td>
+</tr>
+<tr class="odd">
+<td><code>months</code></td>
+<td>int or list</td>
+<td>Calendar months to include (1–12).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> <code>pandas.DataFrame</code></p>
+<p><strong>Assumptions:</strong> All filtering arguments are optional. Year boundaries are inclusive. An empty DataFrame is returned if no observations match. All original columns are preserved.</p>
+<p><strong>Example</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>selected <span class="op">=</span> filter_data(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    cleaned,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    parks<span class="op">=</span>[<span class="st">"Arches"</span>, <span class="st">"Zion"</span>],</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    start_year<span class="op">=</span><span class="dv">2020</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    end_year<span class="op">=</span><span class="dv">2025</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    months<span class="op">=</span>[<span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>]</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="analysis" class="level2">
+<h2 class="anchored" data-anchor-id="analysis">Analysis</h2>
+<section id="summarize_data" class="level3">
+<h3 class="anchored" data-anchor-id="summarize_data"><code>summarize_data()</code></h3>
+<p>Calculates customizable summary statistics for selected numeric variables, optionally grouped by one or more columns.</p>
+<p><strong>Syntax</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>summarize_data(df, variables, group_by<span class="op">=</span><span class="va">None</span>, stats<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>DataFrame</td>
+<td>National parks dataset.</td>
+</tr>
+<tr class="even">
+<td><code>variables</code></td>
+<td>str or list</td>
+<td>Numeric variables to summarize.</td>
+</tr>
+<tr class="odd">
+<td><code>group_by</code></td>
+<td>str or list</td>
+<td>Optional grouping columns.</td>
+</tr>
+<tr class="even">
+<td><code>stats</code></td>
+<td>str or list</td>
+<td>Statistics to calculate.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> <code>pandas.DataFrame</code></p>
+<p><strong>Assumptions:</strong> The selected variables and grouping columns exist in the dataset. Default statistics are count, mean, standard deviation, minimum, median, and maximum. Missing values are excluded from the default calculations.</p>
+<p>Users should select aggregation statistics that are appropriate for the variables being analyzed.</p>
+<p><strong>Example</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> summarize_data(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    cleaned,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    variables<span class="op">=</span>[<span class="st">"recreation_visits"</span>, <span class="st">"avg_daily_high_temp_f"</span>],</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    group_by<span class="op">=</span><span class="st">"park_name"</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    stats<span class="op">=</span>[<span class="st">"mean"</span>, <span class="st">"std"</span>]</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="weather_correlations" class="level3">
+<h3 class="anchored" data-anchor-id="weather_correlations"><code>weather_correlations()</code></h3>
+<p>Calculates correlations between selected weather variables and a target variable separately for each national park.</p>
+<p><strong>Syntax</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>weather_correlations(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    df, weather_variables,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    target<span class="op">=</span><span class="st">"recreation_visits"</span>, method<span class="op">=</span><span class="st">"pearson"</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>DataFrame</td>
+<td>National parks dataset.</td>
+</tr>
+<tr class="even">
+<td><code>weather_variables</code></td>
+<td>str or list</td>
+<td>Weather variables to analyze.</td>
+</tr>
+<tr class="odd">
+<td><code>target</code></td>
+<td>str</td>
+<td>Target variable.</td>
+</tr>
+<tr class="even">
+<td><code>method</code></td>
+<td>str</td>
+<td>Pearson, Spearman, or Kendall correlation, specified in lowercase.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> <code>pandas.DataFrame</code> with parks as rows and weather variables as columns.</p>
+<p><strong>Assumptions:</strong> Selected variables are numeric. Missing values are excluded pairwise. Undefined correlations may be returned as missing values.</p>
+<p>These correlations do not control for seasonality, long-term trends, or other potentially confounding variables and should not be interpreted as causal relationships.</p>
+<p><strong>Example</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>correlations <span class="op">=</span> weather_correlations(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    cleaned,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    weather_variables<span class="op">=</span>[</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"avg_daily_high_temp_f"</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"total_precipitation_in"</span>,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"snow_water_equivalent_in"</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="visualization" class="level2">
+<h2 class="anchored" data-anchor-id="visualization">Visualization</h2>
+<section id="plot_trends" class="level3">
+<h3 class="anchored" data-anchor-id="plot_trends"><code>plot_trends()</code></h3>
+<p>Creates an interactive line plot displaying a selected variable over time for each national park.</p>
+<p><strong>Syntax</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>plot_trends(df, variable, title<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>DataFrame</td>
+<td>Dataset containing park names, years, and months.</td>
+</tr>
+<tr class="even">
+<td><code>variable</code></td>
+<td>str</td>
+<td>Numeric variable to visualize.</td>
+</tr>
+<tr class="odd">
+<td><code>title</code></td>
+<td>str</td>
+<td>Optional custom plot title.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> <code>plotly.graph_objects.Figure</code></p>
+<p><strong>Assumptions:</strong> The input contains valid years and months and one observation per park-month. Observations are sorted chronologically. No aggregation or smoothing is performed.</p>
+<p><strong>Example</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plot_trends(cleaned, <span class="st">"recreation_visits"</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>fig.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="plot_weather_relationship" class="level3">
+<h3 class="anchored" data-anchor-id="plot_weather_relationship"><code>plot_weather_relationship()</code></h3>
+<p>Creates an interactive scatterplot displaying the relationship between a weather variable and a selected target variable.</p>
+<p><strong>Syntax</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>plot_weather_relationship(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    df, weather_variable,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    target<span class="op">=</span><span class="st">"recreation_visits"</span>, title<span class="op">=</span><span class="va">None</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df</code></td>
+<td>DataFrame</td>
+<td>National parks dataset.</td>
+</tr>
+<tr class="even">
+<td><code>weather_variable</code></td>
+<td>str</td>
+<td>Variable displayed on the x-axis.</td>
+</tr>
+<tr class="odd">
+<td><code>target</code></td>
+<td>str</td>
+<td>Variable displayed on the y-axis.</td>
+</tr>
+<tr class="even">
+<td><code>title</code></td>
+<td>str</td>
+<td>Optional custom plot title.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Returns:</strong> <code>plotly.graph_objects.Figure</code></p>
+<p><strong>Assumptions:</strong> Selected variables are numeric, and the dataset contains park names, years, and months. Each point represents an individual observation. The plot displays associations rather than causal effects.</p>
+<p><strong>Example</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plot_weather_relationship(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    cleaned,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    weather_variable<span class="op">=</span><span class="st">"avg_daily_high_temp_f"</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>fig.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="testing" class="level2">
+<h2 class="anchored" data-anchor-id="testing">Testing</h2>
+<p>The package includes 13 automated pytest tests covering all nine public functions, including file loading, data transformations, statistical calculations, visualization generation, and selected edge cases.</p>
+<p>To run the tests from the project directory:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<ul>
+<li>The primary dataset covers Utah’s five national parks from January 1979 through December 2025.</li>
+<li>Some functions depend on the column names and structure of the project’s dataset.</li>
+<li>Weather observations represent monthly spatial averages across park bounding boxes.</li>
+<li>Correlation analysis does not establish causation.</li>
+<li>The prepared dataset is distributed separately from the installed Python package.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

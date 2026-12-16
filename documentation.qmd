@@ -1,5 +1,338 @@
+
 ---
 title: "Package Documentation"
 ---
 
-Coming soon.
+## Overview
+
+The `utah_parks` Python package provides reusable functions for loading, cleaning, transforming, analyzing, and visualizing historical visitation and weather data for Utah's five national parks.
+
+The package is organized into four modules:
+
+| Module | Description |
+|---|---|
+| `data` | Data loading |
+| `wrangling` | Data cleaning, normalization, and filtering |
+| `analysis` | Summary statistics and correlation analysis |
+| `visualization` | Interactive visualizations |
+
+All nine public functions can be imported directly from `utah_parks`.
+
+## Installation
+
+Clone the project repository, navigate to the project directory, and run:
+
+```bash
+uv sync
+```
+
+This installs the package and its dependencies in the project's virtual environment.
+
+## Imports
+
+```python
+from utah_parks import (
+    load_data,
+    clean_data,
+    stay_rates,
+    count_rates,
+    filter_data,
+    summarize_data,
+    weather_correlations,
+    plot_trends,
+    plot_weather_relationship,
+)
+```
+
+## Data Loading
+
+### `load_data()`
+
+Loads a prepared dataset from a CSV or Parquet file.
+
+**Syntax**
+
+```python
+load_data(path)
+```
+
+| Argument | Type | Description |
+|---|---|---|
+| `path` | str or Path | Path to a CSV or Parquet file. |
+
+**Returns:** `pandas.DataFrame`
+
+**Assumptions:** The file exists and is a supported file format. Unsupported formats raise a `ValueError`.
+
+**Example**
+
+```python
+df = load_data("data/processed/utah_parks_monthly.parquet")
+```
+
+## Data Wrangling
+
+### `clean_data()`
+
+Prepares the merged national parks dataset for exploratory analysis by selecting 15 relevant variables, standardizing park names, renaming the total visits column, and converting month to a categorical variable.
+
+**Syntax**
+
+```python
+clean_data(df)
+```
+
+| Argument | Type | Description |
+|---|---|---|
+| `df` | DataFrame | Original merged visitation and weather dataset. |
+
+**Returns:** `pandas.DataFrame`
+
+**Assumptions:** The input contains the required columns from the project's merged dataset. The original DataFrame is not modified.
+
+**Example**
+
+```python
+cleaned = clean_data(df)
+```
+
+### `stay_rates()`
+
+Converts individual overnight stay and visitation counts into proportions of their respective totals.
+
+**Syntax**
+
+```python
+stay_rates(df)
+```
+
+| Argument | Type | Description |
+|---|---|---|
+| `df` | DataFrame | Dataset containing total overnight stays, total visits, and corresponding count variables. |
+
+**Returns:** `pandas.DataFrame`
+
+**Assumptions:** Input variables contain original counts. Total columns remain unchanged, and zero denominators produce missing values. Transformed columns retain their original names but represent proportions rather than counts.
+
+**Example**
+
+```python
+rates = stay_rates(cleaned)
+```
+
+### `count_rates()`
+
+Normalizes monthly recreational visitation within each park to allow comparisons between parks with different overall visitation levels.
+
+Each monthly count is divided by the park's total recreational visitation across the supplied observations and multiplied by 1,000.
+
+**Syntax**
+
+```python
+count_rates(df)
+```
+
+| Argument | Type | Description |
+|---|---|---|
+| `df` | DataFrame | Dataset containing year, month, park name, and recreational visitation counts. |
+
+**Returns:** `pandas.DataFrame` in wide format, indexed by year and month, with one column per park.
+
+**Assumptions:** Recreational visitation must be represented by raw counts, not proportions. Each park with a positive total will have normalized values summing to 1,000 across the supplied observations.
+
+**Example**
+
+```python
+normalized = count_rates(cleaned)
+```
+
+### `filter_data()`
+
+Filters observations by national park, year range, and calendar month.
+
+**Syntax**
+
+```python
+filter_data(df, parks=None, start_year=None,
+            end_year=None, months=None)
+```
+
+| Argument | Type | Description |
+|---|---|---|
+| `df` | DataFrame | National parks dataset. |
+| `parks` | str or list | Park names to include, case-insensitive. |
+| `start_year` | int | Earliest year to include. |
+| `end_year` | int | Latest year to include. |
+| `months` | int or list | Calendar months to include (1–12). |
+
+**Returns:** `pandas.DataFrame`
+
+**Assumptions:** All filtering arguments are optional. Year boundaries are inclusive. An empty DataFrame is returned if no observations match. All original columns are preserved.
+
+**Example**
+
+```python
+selected = filter_data(
+    cleaned,
+    parks=["Arches", "Zion"],
+    start_year=2020,
+    end_year=2025,
+    months=[6, 7, 8]
+)
+```
+
+## Analysis
+
+### `summarize_data()`
+
+Calculates customizable summary statistics for selected numeric variables, optionally grouped by one or more columns.
+
+**Syntax**
+
+```python
+summarize_data(df, variables, group_by=None, stats=None)
+```
+
+| Argument | Type | Description |
+|---|---|---|
+| `df` | DataFrame | National parks dataset. |
+| `variables` | str or list | Numeric variables to summarize. |
+| `group_by` | str or list | Optional grouping columns. |
+| `stats` | str or list | Statistics to calculate. |
+
+**Returns:** `pandas.DataFrame`
+
+**Assumptions:** The selected variables and grouping columns exist in the dataset. Default statistics are count, mean, standard deviation, minimum, median, and maximum. Missing values are excluded from the default calculations.
+
+Users should select aggregation statistics that are appropriate for the variables being analyzed.
+
+**Example**
+
+```python
+summary = summarize_data(
+    cleaned,
+    variables=["recreation_visits", "avg_daily_high_temp_f"],
+    group_by="park_name",
+    stats=["mean", "std"]
+)
+```
+
+### `weather_correlations()`
+
+Calculates correlations between selected weather variables and a target variable separately for each national park.
+
+**Syntax**
+
+```python
+weather_correlations(
+    df, weather_variables,
+    target="recreation_visits", method="pearson"
+)
+```
+
+| Argument | Type | Description |
+|---|---|---|
+| `df` | DataFrame | National parks dataset. |
+| `weather_variables` | str or list | Weather variables to analyze. |
+| `target` | str | Target variable. |
+| `method` | str | Pearson, Spearman, or Kendall correlation, specified in lowercase. |
+
+**Returns:** `pandas.DataFrame` with parks as rows and weather variables as columns.
+
+**Assumptions:** Selected variables are numeric. Missing values are excluded pairwise. Undefined correlations may be returned as missing values.
+
+These correlations do not control for seasonality, long-term trends, or other potentially confounding variables and should not be interpreted as causal relationships.
+
+**Example**
+
+```python
+correlations = weather_correlations(
+    cleaned,
+    weather_variables=[
+        "avg_daily_high_temp_f",
+        "total_precipitation_in",
+        "snow_water_equivalent_in"
+    ]
+)
+```
+
+## Visualization
+
+### `plot_trends()`
+
+Creates an interactive line plot displaying a selected variable over time for each national park.
+
+**Syntax**
+
+```python
+plot_trends(df, variable, title=None)
+```
+
+| Argument | Type | Description |
+|---|---|---|
+| `df` | DataFrame | Dataset containing park names, years, and months. |
+| `variable` | str | Numeric variable to visualize. |
+| `title` | str | Optional custom plot title. |
+
+**Returns:** `plotly.graph_objects.Figure`
+
+**Assumptions:** The input contains valid years and months and one observation per park-month. Observations are sorted chronologically. No aggregation or smoothing is performed.
+
+**Example**
+
+```python
+fig = plot_trends(cleaned, "recreation_visits")
+fig.show()
+```
+
+### `plot_weather_relationship()`
+
+Creates an interactive scatterplot displaying the relationship between a weather variable and a selected target variable.
+
+**Syntax**
+
+```python
+plot_weather_relationship(
+    df, weather_variable,
+    target="recreation_visits", title=None
+)
+```
+
+| Argument | Type | Description |
+|---|---|---|
+| `df` | DataFrame | National parks dataset. |
+| `weather_variable` | str | Variable displayed on the x-axis. |
+| `target` | str | Variable displayed on the y-axis. |
+| `title` | str | Optional custom plot title. |
+
+**Returns:** `plotly.graph_objects.Figure`
+
+**Assumptions:** Selected variables are numeric, and the dataset contains park names, years, and months. Each point represents an individual observation. The plot displays associations rather than causal effects.
+
+**Example**
+
+```python
+fig = plot_weather_relationship(
+    cleaned,
+    weather_variable="avg_daily_high_temp_f"
+)
+fig.show()
+```
+
+## Testing
+
+The package includes 13 automated pytest tests covering all nine public functions, including file loading, data transformations, statistical calculations, visualization generation, and selected edge cases.
+
+To run the tests from the project directory:
+
+```bash
+uv run pytest -v
+```
+
+## Limitations
+
+- The primary dataset covers Utah's five national parks from January 1979 through December 2025.
+- Some functions depend on the column names and structure of the project's dataset.
+- Weather observations represent monthly spatial averages across park bounding boxes.
+- Correlation analysis does not establish causation.
+- The prepared dataset is distributed separately from the installed Python package.

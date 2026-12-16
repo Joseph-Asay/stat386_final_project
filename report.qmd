@@ -1,8 +1,8 @@
 ---
 title: "How Does Weather Impact Visitation in Utah National Parks"
-author: "Coltran Ventura, Joey Asay"
+author: "Coltran Ventura, Joe Asay"
 date: today
-format: typst
+format: html
 ---
 
 ## 1. Motivating Question
@@ -18,7 +18,9 @@ import seaborn as sns
 import plotly.express as px
 import statsmodels.formula.api as smf
 
-weather = pd.read_csv('data/processed/utah_parks_monthly.csv')
+from utah_parks import load_data, clean_data, stay_rates, count_rates, summarize_data
+
+weather = load_data('data/processed/utah_parks_monthly.csv')
 
 sns.set_theme(style="whitegrid")
 ```
@@ -58,25 +60,8 @@ weather.dtypes
 ## 4. Cleaning and Transformation
 
 ```{python}
-keep = ['year', 'month', 'park_name','backcountry_overnight_stays', 'recreation_visits', 'recreation_visitor_hours', 'avg_daily_high_temp_f', 'avg_daily_low_temp_f', 'total_precipitation_in', 'avg_wind_speed_mph', 'snow_water_equivalent_in', 'soil_moisture_in', 'estimated_relative_humidity_pct', 'total_overnight_stays','total_visits_recreation_plus_non_recreation']
-
-
-weather_cleaned = weather[keep]
-
-weather_cleaned = weather_cleaned.rename(
-    columns={"total_visits_recreation_plus_non_recreation": "total_visits"}
-)
-
-
-weather_cleaned["month"] = weather_cleaned["month"].astype("category")
-
-weather_cleaned['park_name'] = (
-    weather_cleaned['park_name']
-    .astype(str)
-    .str.replace("\u00a0", " ", regex=False)   # non-breaking space -> normal space
-    .str.replace(r"[\s.]+$", "", regex=True)    # drop trailing spaces/dots
-    .str.strip()                                # drop leading whitespace too
-)
+weather_cleaned = clean_data(weather)
+weather_cleaned["park_name"] = weather_cleaned["park_name"].astype(str)
 ```
 
 Data Aquisition Process:
@@ -120,8 +105,9 @@ fig2.show()
 
 ```{python}
 mean_month = (
-    weather.groupby(["year"], as_index=False)["recreation_visits"]
-    .mean()
+    summarize_data(weather, variables="recreation_visits", group_by="year", stats="mean")
+    .droplevel(1, axis=1)
+    .reset_index()
 )
 
 fig3 = px.line(mean_month, 
@@ -200,31 +186,6 @@ This plot shows a trend of raw visitation counts over the months of the year. Th
 ### 5.4 Rates, not just counts
 
 ```{python}
-def stay_rates(df):
-    df = df.copy()
-    key_cols = ["total_overnight_stays", "total_visits"]
-    key_words = ["stays", "visits"]
-
-    for col_name, col_data in df.items():
-        if col_name in key_cols:
-            continue
-        if key_words[0] in col_name:
-            df[col_name] = col_data / df[key_cols[0]]
-        elif key_words[1] in col_name:
-            df[col_name] = col_data / df[key_cols[1]]
-
-    return df
-
-def count_rates(df):
-    df = df.copy()
-    wide = df.pivot_table(
-        index=["year", "month"],
-        columns="park_name",
-        values="recreation_visits",
-        aggfunc="sum",
-    )
-    return wide / wide.sum() * 1000
-
 weather_cleaned_w_rates = stay_rates(weather_cleaned)
 cr = count_rates(weather_cleaned)
 ```
