@@ -10,6 +10,27 @@ st.subheader("What Aspects of The Weather Contribute to National Park Attendance
 
 weather = pd.read_csv('data/processed/utah_parks_monthly.csv')
 
+weather_cleaned = weather.rename(
+    columns={"total_visits_recreation_plus_non_recreation": "total_visits"}
+)
+
+def stay_rates(df):
+    df = df.copy()
+    key_cols = ["total_overnight_stays", "total_visits"]
+    key_words = ["stays", "visits"]
+
+    for col_name, col_data in df.items():
+        if col_name in key_cols:
+            continue
+        if key_words[0] in col_name:
+            df[col_name] = col_data / df[key_cols[0]]
+        elif key_words[1] in col_name:
+            df[col_name] = col_data / df[key_cols[1]]
+
+    return df
+
+weather_cleaned = stay_rates(weather_cleaned)
+
 keep = ['year', 'month', 'park_name','backcountry_overnight_stays', 
 'recreation_visits', 'recreation_visitor_hours', 
 'avg_daily_high_temp_f', 'avg_daily_low_temp_f', 
@@ -96,3 +117,23 @@ fig1s.set_axis_labels("Weather Value", "Recreation Visits")
 fig1s.figure.tight_layout()
 st.pyplot(fig1s.figure)
 
+months = sorted(weather_cleaned["month"].unique())
+month_sel = st.selectbox("Month", months)
+
+month_filtered = weather_cleaned[weather_cleaned["month"] == month_sel]
+
+fig_visits, ax = plt.subplots(figsize=(10, 5))
+sns.barplot(
+    data=month_filtered,
+    x="park_name",
+    y="recreation_visits",
+    estimator="sum",
+    errorbar=None,
+    ax=ax,
+)
+ax.tick_params(axis="x", rotation=45)
+plt.setp(ax.get_xticklabels(), ha="right")
+fig_visits.tight_layout()
+
+st.pyplot(fig_visits)
+plt.close(fig_visits)

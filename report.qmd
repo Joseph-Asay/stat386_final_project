@@ -7,15 +7,16 @@ format: typst
 
 ## 1. Motivating Question
 
-**Question:** \[What are driving weather factors that can be used to meaningfully explain visitation in Utah nation parks?\]
+**Question:** National Parks attract many residents and tourists alike every year. Weather plays a big role in enjoying a trip to a national park, but how big of a role? Our guiding question is, What are the driving weather factors that can be used to meaningfully explain visitation in Utah nation parks?
 
-**Why it matters:** This is an important question for the national parks services for what type of activity to expect at national parks in utah. These findings may also inform the visitor who is hoping to avoid the crowd.
+**Why it matters:** This is an important question for the national parks services for what type of activity to expect at national parks in utah. These findings may also inform the visitor who is hoping to avoid the crowd. Is visitation determined more by the time of year or by weather?
 
 ```{python}
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import plotly.express as px
+import statsmodels.formula.api as smf
 
 weather = pd.read_csv('data/processed/utah_parks_monthly.csv')
 
@@ -24,10 +25,18 @@ sns.set_theme(style="whitegrid")
 
 ## 2. Data Description
 
-- **Source:** \[Name, URL, who collected it, date accessed\]
-- **Unit of observation:** \[What does one row represent?\]
-- **Time span and coverage:** \[Dates, regions, population\]
-- **Key variables:** \[Variable, meaning, units\]
+- **Source:** \[utah_parks_monthly,  Joey Asay, November 2026\]
+- **Unit of observation:** \[One Row represents a month and associated weather and park visitation data.\]
+- **Time span and coverage:** \[covering years 1979 -present, Utah National Parks\]
+- **Key variables:** 
+| Variable | Description | Units |
+|-----------------|-----------------|-----------------|
+| estimated_relative_humidity_pct | Estimated relative humidity, the amount of moisture in the air relative to the maximum it can hold | Percent (%) |
+| soil_moisture_in | Amount of water held in the soil | Inches (in) |
+| snow_water_equivalent_in | Depth of water that would result if the snowpack melted | Inches (in) |
+| avg_wind_speed_mph | Average wind speed | Miles per hour (mph) |
+| total_precipitation_in | Total rain and snow (as water) that fell | Inches (in) |
+| avg_daily_high_temp_f | Average of the daily high temperatures | Degrees Fahrenheit (°F) |
 
 ## 3. Data Inspection
 
@@ -60,56 +69,30 @@ weather_cleaned = weather_cleaned.rename(
 
 
 weather_cleaned["month"] = weather_cleaned["month"].astype("category")
-```
 
-For each step, give what you did and why it is defensible.
-
-| Step | Action | Rows affected | Justification |
-|------------------|------------------|------------------|--------------------------------|
-| 1 | \[e.g., dropped rows with missing outcome\] | \[0, %\] | \[Why this is reasonable and what bias it might add\] |
-| 2 | \[e.g., converted units\] |  |  |
-| 3 | \[e.g., removed outliers above X\] |  | \[Error vs. real extreme?\] |
-| 4 | \[e.g., created rate = count / exposure\] |  |  |
-
-## 5. Summary Statistics
-
-**Group sizes and denominators:** \[Report n for every group. Say whether counts need to become rates, and what the denominator is (population, area, time, number of games, observation days).\]
-
-```{python}
-def stay_rates(df):
-    df = df.copy()
-    key_cols = ["total_overnight_stays", "total_visits"]
-    key_words = ["stays", "visits"]
-
-    for col_name, col_data in df.items():
-        if col_name in key_cols:
-            continue
-        if key_words[0] in col_name:
-            df[col_name] = col_data / df[key_cols[0]]
-        elif key_words[1] in col_name:
-            df[col_name] = col_data / df[key_cols[1]]
-
-    return df
-
-weather_cleaned_w_rates = stay_rates(weather_cleaned)
-
-## use in package
-```
-
-## 6. Exploration and Visualizations
-
-```{python}
-fig = px.scatter(
-    weather_cleaned.reset_index(drop=True),
-    x="month",
-    y="avg_daily_high_temp_f",
-    color="park_name",
-    color_discrete_sequence=px.colors.qualitative.Plotly,
-    title="Monthly Temperature in Utah Parks",
+weather_cleaned['park_name'] = (
+    weather_cleaned['park_name']
+    .astype(str)
+    .str.replace("\u00a0", " ", regex=False)   # non-breaking space -> normal space
+    .str.replace(r"[\s.]+$", "", regex=True)    # drop trailing spaces/dots
+    .str.strip()                                # drop leading whitespace too
 )
-fig.update_traces(marker=dict(size=8))
-fig.show()
-# this shows that temperature peaks in the middle months and drops off at the tail ends of the year
+```
+
+Data Aquisition Process:
+
+| Step | Action | Ethical Aquisition? | Justification |
+|-----------------|-----------------|-----------------|----------------------|
+| 1 | Scrape monthly NPS data | Yes | Used an API key. Key was not revealed or made public on github |
+| 2 | scrape weather data for each | Yes | Used an API key. Key was not revealed or made public on github |
+| 3 | Merge weather and visitation data by year | Yes |  |
+| 4 | Filter and subset data for analysis | Yes |  |
+
+
+## 5. Exploration and Visualizations
+
+```{python}
+#| echo: false
 
 fig1 = px.scatter(
     weather, 
@@ -128,7 +111,7 @@ fig2 = px.scatter(
     y = 'recreation_visits',
     trendline="ols",
     trendline_color_override="red",
-    title='Daily Temp vs Recreation Visits'
+    title='Total Precipatation vs Recreation Visits'
 )
 
 fig2.show()
@@ -150,6 +133,10 @@ fig3 = px.line(mean_month,
 fig3.show()
 ```
 
+Utah National Park visitations have been increasing since the late 70s. But, is there a difference between parks, months, and what are the weather factors that affect visitation? 
+
+### 5.2 Comparison across groups
+
 ```{python}
 fig4 = sns.boxplot(data=weather, x="park_name", y="recreation_visits", 
 hue = 'park_name',
@@ -157,9 +144,8 @@ legend= True
 )
 fig4.set(xticklabels=[], xlabel=None)
 fig4.tick_params(bottom=False)
-```
 
-### 6.2 Comparison across groups
+```
 
 ```{python}
 weather_cols = [
@@ -167,7 +153,7 @@ weather_cols = [
 ]
 
 weather_long = weather.melt(
-    id_vars=["recreation_visits", "park_name"],
+    id_vars=["recreation_visits", "park_name", "backcountry_overnight_stays"],
     value_vars = weather_cols,
     var_name = "metric",
     value_name = "value", 
@@ -191,48 +177,196 @@ g.set_titles("{col_name}")
 g.set_axis_labels("Weather Value", "Recreation Visits")
 plt.tight_layout()
 plt.show()
-
 ```
 
-\[What differs? By how much? Does n differ a lot between groups?\]
+Zion seems to have higher overall visitation counts
 
-### 6.3 Change over time or relationship between variables
+### 5.3 Change over season or relationship between variables?
 
 ```{python}
+fig = px.scatter(
+    weather_cleaned.reset_index(drop=True),
+    x="month",
+    y="avg_daily_high_temp_f",
+    color="park_name",
+    color_discrete_sequence=px.colors.qualitative.Plotly,
+    title="Monthly Temperature in Utah Parks",
+)
+fig.update_traces(marker=dict(size=8))
+fig.show()
 ```
 
-\[Trend, seasonality, breaks, and whether the data collection changed.\]
+This plot shows a trend of raw visitation counts over the months of the year. There is definitely a peak in the middle of the year when the weather is warmer, which makes sense. But, we can convert raw counts to rates to see relative effects park by park
+### 5.4 Rates, not just counts
 
-### 6.4 Rates, not just counts
+```{python}
+def stay_rates(df):
+    df = df.copy()
+    key_cols = ["total_overnight_stays", "total_visits"]
+    key_words = ["stays", "visits"]
+
+    for col_name, col_data in df.items():
+        if col_name in key_cols:
+            continue
+        if key_words[0] in col_name:
+            df[col_name] = col_data / df[key_cols[0]]
+        elif key_words[1] in col_name:
+            df[col_name] = col_data / df[key_cols[1]]
+
+    return df
+
+def count_rates(df):
+    df = df.copy()
+    wide = df.pivot_table(
+        index=["year", "month"],
+        columns="park_name",
+        values="recreation_visits",
+        aggfunc="sum",
+    )
+    return wide / wide.sum() * 1000
+
+weather_cleaned_w_rates = stay_rates(weather_cleaned)
+cr = count_rates(weather_cleaned)
+```
+
+
+visits_park = sns.histplot(
+    data = weather_cleaned,
+    x = 'park_name',
+    y = 'recreation_visits'
+)
+plt.xticks(rotation=45, ha="right")
+plt.tight_layout()
+plt.show
+
+```
+
+Looking at raw counts shows a larger disparity between Zion and the other parks. Raw counts aren't standardized, so it's hard to see if the difference between parks are meaningful. Standardizing will allow us to see how each park performs in visitation relative to each other.
 
 ```{python}
 
+long = cr.reset_index().melt(
+    id_vars=["year", "month"],
+    var_name="park_name",
+    value_name="visits_per_1000",
+)
+
+rates = sns.displot(
+    data=long,
+    x="visits_per_1000",
+    col="park_name",
+    col_wrap=3,
+    bins=15,
+    height=5,
+    kde=True, 
+    facet_kws={"sharex": True, "sharey": False}
+)
 ```
 
-\[Compare the rate picture with the raw-count picture. Does the conclusion change?\]
-
-### 6.5 Correlations (optional)
+Converting to counts to counts per 1000 visits we can see how each park is distributed by rate. Each park takes on a similar distribution with a higher density of low visitation months closer to 0. Interpreting the density with highest count is less useful than seeing that each park is distributed very similarly, so we can focus on weather variables overall as predictors for visitation
 
 ```{python}
+weather_cleaned['count rates'] = long['visits_per_1000']
 
 ```
 
-## 7. Answering the Question
-
-**Main finding:** \[One or two sentences that answer the motivating question directly.\]
-
-**Evidence:** \[Point to specific figures and numbers from Section 6.\]
-
-**Size of the effect:** \[Is the difference large enough to matter in practice, not only visible?\]
-
-## 8. Optional: Machine Learning
-
-*Delete this section if not used.*
-
-- **Purpose:** \[Prediction or pattern discovery, and why it helps your question.\]
-- **Baseline:** \[Mean, majority class, or simple regression.\]
+### 5.5 Linear Regression
 
 ```{python}
+weather_model = smf.ols(
+    formula=(
+        'Q("count rates") ~ C(park_name, Treatment(reference="ZION"))'
+        " + estimated_relative_humidity_pct + soil_moisture_in"
+        " + snow_water_equivalent_in + avg_wind_speed_mph"
+        " + total_precipitation_in + avg_daily_high_temp_f"
+    ),
+    data=weather_cleaned,
+).fit()
+
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+X = weather_model.model.exog
+names = weather_model.model.exog_names
+
+vif = pd.DataFrame({
+    "variable": names,
+    "VIF": [variance_inflation_factor(X, i) for i in range(X.shape[1])]
+})
+print(vif)
 ```
 
-\*\*Evaluation:
+Sub 10 VIF values for all the predictors show that we don't need to worry about multicollinearity between predictors. An issue with the current model is that we can't see if there's a difference between each weather predictor from park to park. The following graphic demonstrates that. 
+```{python}
+y = "count rates"
+predictors = [
+    "estimated_relative_humidity_pct", "soil_moisture_in",
+    "snow_water_equivalent_in", "avg_wind_speed_mph",
+    "total_precipitation_in", "avg_daily_high_temp_f",
+]
+
+fig, axes = plt.subplots(2, 3, figsize=(16, 9), sharey=True)
+
+for i, (ax, col) in enumerate(zip(axes.flat, predictors)):
+    sns.scatterplot(data=weather_cleaned, x=col, y=y, hue="park_name",
+                    alpha=0.7, ax=ax, legend=(i == 0))
+    sns.regplot(data=weather_cleaned, x=col, y=y, scatter=False,
+                ci=False, color="black", line_kws={"linewidth": 2}, ax=ax)
+    ax.set_title(col)
+    ax.set_xlabel(col)
+    ax.set_ylabel(y if i % 3 == 0 else "")
+
+handles, labels = axes[0, 0].get_legend_handles_labels()
+axes[0, 0].get_legend().remove()
+fig.legend(handles, labels, title="park_name", loc="center right")
+
+plt.tight_layout(rect=[0, 0, 0.9, 1])
+plt.show()
+```
+
+We can see a fitted line for each weather variable, but is there a different affect of weather on each park? We will build a new linear model with interactions between each park and weather variable. 
+```{python}
+weather_vars = (
+    "estimated_relative_humidity_pct + soil_moisture_in"
+    " + snow_water_equivalent_in + avg_wind_speed_mph"
+    " + total_precipitation_in + avg_daily_high_temp_f"
+)
+
+weather_model_int = smf.ols(
+    formula=(
+        'Q("count rates") ~ C(park_name, Treatment(reference="ZION"))'
+        f" * ({weather_vars})"
+    ),
+    data=weather_cleaned,
+).fit()
+
+ci = weather_model_int.conf_int()
+coef_table = pd.DataFrame({
+    "coef": weather_model_int.params,
+    "std_err": weather_model_int.bse,
+    "t": weather_model_int.tvalues,
+    "p_value": weather_model_int.pvalues,
+    "ci_low": ci[0],
+    "ci_high": ci[1],
+})
+
+coef_table.index = (
+    coef_table.index
+    .str.replace('C(park_name, Treatment(reference="ZION"))', "park", regex=False)
+)
+print(weather_model_int.summary())
+
+print(weather_model_int.params.sort_values(ascending=False).head(5))
+
+coef_table.round(4)
+```
+
+Now we have an interaction between each weather predictor for each park. This is helpful, but now there are many coefficients and that can produce a noisy model. However, it helpful to see how each weather factor effects visitation rates by park. 
+
+## 6. Answering the Question
+
+**Main finding:** Looking at the summary of our regression test, we have an F statistic that shows we do something significant. The biggest effects on visitation rates are when data comes from Bryce Canyon and Captiol Reef, compared to Zion. Other notable effects on visitation rates are total preciptation in inches at Canyonlands with an estimated effect of 0.30 for every additional inch of precipitation, Average wind speed with an estimated effect of 0.25 for every additional mile per hour of wind speed, and snow water equivalent inches at Arches with an estimated effect of 0.24 for every additional inch. 
+
+There are a lot of factors in the model with interactions. This makes for a slightly noisy model, which is a limitation. Further steps to improve the model would be to create a statistical model for each park and compare using anova to see if there are meaningful differences park to park. 
+
+
+
