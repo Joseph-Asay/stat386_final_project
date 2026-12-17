@@ -110,6 +110,17 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./tutorial.html"> 
 <span class="menu-text">Tutorial</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://utah-parks-weather.streamlit.app/"> 
+<span class="menu-text">Interactive Dashboard</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Joseph-Asay/stat386_final_project"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -121,8 +132,22 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#project-overview" id="toc-project-overview" class="nav-link active" data-scroll-target="#project-overview">Project Overview</a></li>
+  <li><a href="#dataset-at-a-glance" id="toc-dataset-at-a-glance" class="nav-link" data-scroll-target="#dataset-at-a-glance">Dataset at a Glance</a></li>
+  <li><a href="#explore-the-project" id="toc-explore-the-project" class="nav-link" data-scroll-target="#explore-the-project">Explore the Project</a>
+  <ul class="collapse">
+  <li><a href="#technical-report" id="toc-technical-report" class="nav-link" data-scroll-target="#technical-report">Technical Report</a></li>
+  <li><a href="#interactive-dashboard" id="toc-interactive-dashboard" class="nav-link" data-scroll-target="#interactive-dashboard">Interactive Dashboard</a></li>
+  <li><a href="#python-package" id="toc-python-package" class="nav-link" data-scroll-target="#python-package">Python Package</a></li>
+  </ul></li>
+  <li><a href="#source-code-and-data" id="toc-source-code-and-data" class="nav-link" data-scroll-target="#source-code-and-data">Source Code and Data</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -146,10 +171,65 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="project-overview" class="level2">
+<h2 class="anchored" data-anchor-id="project-overview">Project Overview</h2>
 <p>This project investigates the relationship between weather conditions and recreational visitation across Utah’s five national parks from 1979–2025.</p>
-<p><a href="https://github.com/Joseph-Asay/stat386_final_project">GitHub Repository</a></p>
+<p>Our custom dataset combines historical National Park Service visitation statistics with TerraClimate weather measurements to explore seasonal patterns, historical trends, and weather-visitation relationships.</p>
+</section>
+<section id="dataset-at-a-glance" class="level2">
+<h2 class="anchored" data-anchor-id="dataset-at-a-glance">Dataset at a Glance</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>National parks</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>Years of coverage</td>
+<td>47</td>
+</tr>
+<tr class="odd">
+<td>Monthly observations</td>
+<td>2,820</td>
+</tr>
+<tr class="even">
+<td>Variables</td>
+<td>37</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="explore-the-project" class="level2">
+<h2 class="anchored" data-anchor-id="explore-the-project">Explore the Project</h2>
+<section id="technical-report" class="level3">
+<h3 class="anchored" data-anchor-id="technical-report">Technical Report</h3>
+<p>Explore our research methodology, statistical analysis, visualizations, findings, and limitations.</p>
+<p><a href="report.html" class="btn btn-primary">Read the Technical Report</a></p>
+</section>
+<section id="interactive-dashboard" class="level3">
+<h3 class="anchored" data-anchor-id="interactive-dashboard">Interactive Dashboard</h3>
+<p>Explore visitation trends, compare weather conditions, and investigate weather-visitation relationships through our interactive Streamlit application.</p>
+<p><a href="https://utah-parks-weather.streamlit.app/" class="btn btn-primary">Launch Interactive Dashboard</a></p>
+</section>
+<section id="python-package" class="level3">
+<h3 class="anchored" data-anchor-id="python-package">Python Package</h3>
+<p>Our custom <code>utah_parks</code> Python package provides nine reusable functions for data loading, wrangling, statistical analysis, and interactive visualization.</p>
+<p><a href="documentation.html" class="btn btn-primary">Package Documentation</a> <a href="tutorial.html" class="btn btn-outline-primary">Package Tutorial</a></p>
+</section>
+</section>
+<section id="source-code-and-data" class="level2">
+<h2 class="anchored" data-anchor-id="source-code-and-data">Source Code and Data</h2>
+<p>The complete source code, prepared datasets, data documentation, and reproducible acquisition pipeline are available on GitHub.</p>
+<p><a href="https://github.com/Joseph-Asay/stat386_final_project" class="btn btn-dark">GitHub Repository</a></p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

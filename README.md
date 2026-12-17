@@ -2,7 +2,7 @@
 
 An end-to-end data science project exploring how weather conditions relate to recreational visitation across Utah's five national parks: Arches, Bryce Canyon, Canyonlands, Capitol Reef, and Zion.
 
-**[Explore the project website](https://joseph-asay.github.io/stat386_final_project/)** · **[Data documentation](DATA_DOCUMENTATION.md)**
+**[Project Website](https://joseph-asay.github.io/stat386_final_project/)** · **[Interactive Dashboard](https://utah-parks-weather.streamlit.app/)** · **[Data Documentation](DATA_DOCUMENTATION.md)**
 
 ## Project Overview
 
@@ -41,11 +41,15 @@ The `utah_parks` package exposes nine reusable functions for data loading, wrang
 
 ## Interactive Dashboard
 
+[Launch the Interactive Dashboard](https://utah-parks-weather.streamlit.app/)
+
+Explore visitation trends, weather relationships, and summary statistics using park, year, and month filters.
+
+To run the dashboard locally:
+
 ```bash
 uv run streamlit run strmlit.py
 ```
-
-Explore visitation trends, weather relationships, and summary statistics using park, year, and month filters.
 
 ## Reproducibility
 

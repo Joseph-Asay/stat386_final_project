@@ -1,9 +1,54 @@
+
 ---
 title: "Utah National Parks: Weather and Visitation"
 ---
 
-This project investigates the relationship between
-weather conditions and recreational visitation across
-Utah's five national parks from 1979–2025.
+## Project Overview
 
-[GitHub Repository](https://github.com/Joseph-Asay/stat386_final_project)
+This project investigates the relationship between weather conditions
+and recreational visitation across Utah's five national parks from
+1979–2025.
+
+Our custom dataset combines historical National Park Service visitation
+statistics with TerraClimate weather measurements to explore seasonal
+patterns, historical trends, and weather-visitation relationships.
+
+## Dataset at a Glance
+
+| Attribute | Value |
+|---|---|
+| National parks | 5 |
+| Years of coverage | 47 |
+| Monthly observations | 2,820 |
+| Variables | 37 |
+
+## Explore the Project
+
+### Technical Report
+
+Explore our research methodology, statistical analysis, visualizations,
+findings, and limitations.
+
+[Read the Technical Report](report.html){.btn .btn-primary}
+
+### Interactive Dashboard
+
+Explore visitation trends, compare weather conditions, and investigate
+weather-visitation relationships through our interactive Streamlit application.
+
+[Launch Interactive Dashboard](https://utah-parks-weather.streamlit.app/){.btn .btn-primary}
+
+### Python Package
+
+Our custom `utah_parks` Python package provides nine reusable functions
+for data loading, wrangling, statistical analysis, and interactive visualization.
+
+[Package Documentation](documentation.html){.btn .btn-primary}
+[Package Tutorial](tutorial.html){.btn .btn-outline-primary}
+
+## Source Code and Data
+
+The complete source code, prepared datasets, data documentation,
+and reproducible acquisition pipeline are available on GitHub.
+
+[GitHub Repository](https://github.com/Joseph-Asay/stat386_final_project){.btn .btn-dark}

@@ -16,6 +16,11 @@ website:
         text: Package Documentation
       - href: tutorial.qmd
         text: Tutorial
+      - href: https://utah-parks-weather.streamlit.app/
+        text: Interactive Dashboard
+    right:
+      - icon: github
+        href: https://github.com/Joseph-Asay/stat386_final_project
 
 format:
   html:
