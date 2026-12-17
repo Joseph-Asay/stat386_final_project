@@ -27,9 +27,10 @@ sns.set_theme(style="whitegrid")
 
 ## 2. Data Description
 
-- **Source:** \[utah_parks_monthly,  Joey Asay, November 2026\]
-- **Unit of observation:** \[One Row represents a month and associated weather and park visitation data.\]
-- **Time span and coverage:** \[covering years 1979 -present, Utah National Parks\]
+- **Sources:** [National Park Service Visitor Use Statistics and metadata](https://irma.nps.gov/DataStore/Reference/Profile/2317666), [NPS Park Unit List](https://www.nps.gov/aboutus/foia/upload/NPS-Unit-List.xlsx), and [TerraClimate](https://www.climatologylab.org/terraclimate.html).
+- **Unit of observation:** One national park per calendar month.
+- **Time span and coverage:** January 1979 through December 2025, covering Arches, Bryce Canyon, Canyonlands, Capitol Reef, and Zion (2,820 observations and 37 variables).
+- **Prepared dataset and documentation:** [CSV dataset](https://github.com/Joseph-Asay/stat386_final_project/blob/main/data/processed/utah_parks_monthly.csv) and [data documentation](https://github.com/Joseph-Asay/stat386_final_project/blob/main/DATA_DOCUMENTATION.md).
 - **Key variables:** 
 | Variable | Description | Units |
 |-----------------|-----------------|-----------------|
@@ -39,6 +40,8 @@ sns.set_theme(style="whitegrid")
 | avg_wind_speed_mph | Average wind speed | Miles per hour (mph) |
 | total_precipitation_in | Total rain and snow (as water) that fell | Inches (in) |
 | avg_daily_high_temp_f | Average of the daily high temperatures | Degrees Fahrenheit (°F) |
+| recreation_visits | Monthly recreational visits recorded by the NPS | Visits |
+| count rates | Monthly recreational visits divided by the park's total recreational visits across the study period, multiplied by 1,000 | Visits per 1,000 total visits |
 
 ## 3. Data Inspection
 
@@ -55,7 +58,7 @@ weather.isna().mean().sort_values(ascending=False).to_frame("share_missing")
 weather.dtypes
 ```
 
-**What I noticed:** There are two only columns missing data. For those two coluns the amount missing is less than 1%. We have sufficent data to perform an analysis. All our data is numeric except for the park names
+**What I noticed:** Missing values in the two lagged weather variables occur in January 1979 for each park because the preceding month is outside the study period. These 10 expected missing values were retained rather than imputed. The monthly dataset contains 564 observations per park, with no duplicate park-month records. The lagged variables are not used in the regression models below.
 
 ## 4. Cleaning and Transformation
 
@@ -64,14 +67,11 @@ weather_cleaned = clean_data(weather)
 weather_cleaned["park_name"] = weather_cleaned["park_name"].astype(str)
 ```
 
-Data Aquisition Process:
+**Data acquisition and processing:** We downloaded public NPS visitation records, park information, and geographic metadata, then filtered and reshaped the visitation records to one row per park-month. Using the NPS bounding coordinates, we retrieved 14 monthly TerraClimate variables for all available grid cells within each park's bounding box through its public THREDDS server. We averaged grid-cell measurements within each bounding box, converted temperature, wind speed, and water-depth variables to Fahrenheit, miles per hour, and inches, respectively, and engineered estimated mean temperature, estimated relative humidity, and two lagged weather features. We validated temporal coverage, missing values, and unique keys before joining visitation and weather one-to-one by park code, year, and month.
 
-| Step | Action | Ethical Aquisition? | Justification |
-|-----------------|-----------------|-----------------|----------------------|
-| 1 | Scrape monthly NPS data | Yes | Used an API key. Key was not revealed or made public on github |
-| 2 | scrape weather data for each | Yes | Used an API key. Key was not revealed or made public on github |
-| 3 | Merge weather and visitation data by year | Yes |  |
-| 4 | Filter and subset data for analysis | Yes |  |
+The analysis uses `clean_data()` to select 15 relevant variables, standardize park names, rename the total visits column, and convert months to a categorical variable. We retain the original dataset for analyses that require other columns. The complete preparation workflow can be reproduced from the repository root using `uv run python scripts/run_all.py`; see the [data documentation](https://github.com/Joseph-Asay/stat386_final_project/blob/main/DATA_DOCUMENTATION.md) for further details.
+
+**Ethical considerations:** Both data sources are publicly accessible and provide aggregate visitation statistics or gridded climate measurements, not personally identifiable visitor information. No API credentials were required for the final acquisition workflow. Cached downloads reduce unnecessary requests. Visitor counts represent visits rather than unique individuals, and bounding-box weather averages do not necessarily reflect the conditions experienced by every visitor.
 
 
 ## 5. Exploration and Visualizations
@@ -182,7 +182,7 @@ fig.update_traces(marker=dict(size=8))
 fig.show()
 ```
 
-This plot shows a trend of raw visitation counts over the months of the year. There is definitely a peak in the middle of the year when the weather is warmer, which makes sense. But, we can convert raw counts to rates to see relative effects park by park
+This plot shows average daily high temperatures by calendar month. Temperatures generally peak in the middle of the year. Because weather varies seasonally and the parks receive different numbers of visits, we next convert visitation counts to rates to compare relative visitation patterns across parks.
 ### 5.4 Rates, not just counts
 
 ```{python}
@@ -227,7 +227,14 @@ rates = sns.displot(
 Converting to counts to counts per 1000 visits we can see how each park is distributed by rate. Each park takes on a similar distribution with a higher density of low visitation months closer to 0. Interpreting the density with highest count is less useful than seeing that each park is distributed very similarly, so we can focus on weather variables overall as predictors for visitation
 
 ```{python}
-weather_cleaned['count rates'] = long['visits_per_1000']
+# Match normalized visitation to weather by park, year, and month.
+weather_cleaned = weather_cleaned.merge(
+    long.rename(columns={"visits_per_1000": "count rates"}),
+    on=["year", "month", "park_name"],
+    how="left",
+    validate="one_to_one",
+)
+assert weather_cleaned["count rates"].notna().all()
 
 ```
 
@@ -256,7 +263,7 @@ vif = pd.DataFrame({
 print(vif)
 ```
 
-Sub 10 VIF values for all the predictors show that we don't need to worry about multicollinearity between predictors. An issue with the current model is that we can't see if there's a difference between each weather predictor from park to park. The following graphic demonstrates that. 
+VIF values below 10 for the predictors suggest that severe multicollinearity is not evident under this rule of thumb, although some correlation among predictors may remain. The current model assumes a common slope for each weather predictor across parks. The following graphic illustrates the pooled relationships. 
 ```{python}
 y = "count rates"
 predictors = [
@@ -321,13 +328,16 @@ print(weather_model_int.params.sort_values(ascending=False).head(5))
 coef_table.round(4)
 ```
 
-Now we have an interaction between each weather predictor for each park. This is helpful, but now there are many coefficients and that can produce a noisy model. However, it helpful to see how each weather factor effects visitation rates by park. 
+The interaction model allows the association between each weather predictor and visitation rates to vary by park. Zion is the reference park: each main weather coefficient is its estimated slope for Zion, and the corresponding interaction coefficient is the difference in slope for another park relative to Zion. The number of coefficients increases model complexity and can make individual estimates less precise. 
 
 ## 6. Answering the Question
 
-**Main finding:** Looking at the summary of our regression test, we have an F statistic that shows we do something significant. The biggest effects on visitation rates are when data comes from Bryce Canyon and Captiol Reef, compared to Zion. Other notable effects on visitation rates are total preciptation in inches at Canyonlands with an estimated effect of 0.30 for every additional inch of precipitation, Average wind speed with an estimated effect of 0.25 for every additional mile per hour of wind speed, and snow water equivalent inches at Arches with an estimated effect of 0.24 for every additional inch. 
+**Main finding:** Weather conditions are associated with recreational visitation in Utah's national parks. Warmer months generally have higher visitation, and the exploratory plots and interaction model indicate that weather-visitation relationships differ across parks. The normalized visitation rates help compare patterns independently of each park's overall visitation volume. The regression results should be interpreted as conditional associations: a park-specific interaction coefficient measures a difference relative to Zion, not the full slope for that park. The analysis does not establish whether weather is more influential than the time of year, because the regression models do not explicitly control for calendar month or long-term visitation trends.
 
-There are a lot of factors in the model with interactions. This makes for a slightly noisy model, which is a limitation. Further steps to improve the model would be to create a statistical model for each park and compare using anova to see if there are meaningful differences park to park. 
+**Limitations and next steps:** Both weather and visitation are seasonal, and visitation has increased over the study period. Monthly observations within a park may also be temporally dependent, so conventional regression significance tests should be interpreted cautiously. Monthly weather averages can obscure extreme daily events, and the geographic bounding boxes include areas outside the actual park boundaries. Other factors such as entrance fees, tourism demand, park policies, and closures are not controlled for. The interaction model has many coefficients, which increases complexity. Future work could account for calendar month and year, evaluate temporal dependence, and compare park-specific weather relationships. Our results describe associations in these five parks and should not be interpreted as causal effects or generalized automatically to other parks.
 
+## 7. Contributions and AI Assistance
 
+**Group contributions:** Joe Asay led data acquisition, cleaning, feature engineering, dataset validation, Python package development, testing, documentation, and website integration. Coltran Ventura led exploratory analysis, visualization, statistical modeling, technical report development, and initial Streamlit application development. Coltran also contributed data wrangling functions to the Python package, while Joe finalized and deployed the Streamlit application.
 
+**AI assistance:** ChatGPT was used as a development and learning resource throughout the project, providing guidance, code generation, debugging assistance, and documentation support. AI-generated contributions were reviewed and verified through manual testing, automated tests, and successful execution of the project workflow. The authors take responsibility for the final implementation, analysis, and conclusions.

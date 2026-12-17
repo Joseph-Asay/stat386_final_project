@@ -156,21 +156,33 @@ The final dataset is saved as:
 
 The 10 expected missing values correspond to the two lagged weather features for the first month of each of the five parks. These values are intentionally left missing rather than imputed.
 
-### Identifier and selected visitation variables
+### Data Dictionary: Identifiers and Visitation Variables
 
-| Variable | Description |
-|---|---|
-| `unit_code` | NPS park identifier (ARCH, BRCA, CANY, CARE, ZION). |
-| `park_name` | Name of the national park. |
-| `year` | Calendar year. |
-| `month` | Calendar month (1–12). |
-| `recreation_visits` | Monthly recreational visits. |
-| `recreation_visitor_hours` | Monthly recreational visitor hours. |
-| `backcountry_overnight_stays` | Monthly backcountry overnight stays. |
-| `total_overnight_stays` | Monthly total overnight stays. |
-| `total_visits_recreation_plus_non_recreation` | Monthly total recreational and non-recreational visits. |
+All visitation measurements refer to the indicated park and calendar month. Visits and overnight stays are counts, and visitor hours are measured in hours.
 
-The remaining NPS visitation fields are defined in the [official source metadata](https://irma.nps.gov/DataStore/Reference/Profile/2317666). The acquisition pipeline saves this metadata to `data/raw/metadata.xml`; `scripts/process_data.py` uses its statistic definitions to generate descriptive column names. The tables here cover all 18 weather features, the identifiers, and the visitation fields used directly in the package tutorial and dashboard; they are not an exhaustive dictionary of every visitation field.
+| Variable | Data type | Description |
+|---|---|---|
+| `unit_code` | `str` | NPS park identifier (ARCH, BRCA, CANY, CARE, ZION). |
+| `year` | `int64` | Calendar year (1979–2025). |
+| `month` | `int64` | Calendar month (1–12). |
+| `park_name` | `str` | National park name. |
+| `backcountry_overnight_stays` | `int64` | Overnight stays in backcountry areas. |
+| `concessionaire_operated_campground_overnight_stays` | `int64` | Overnight stays in concessionaire-operated campgrounds. |
+| `concessionaire_operated_lodging_overnight_stays` | `int64` | Overnight stays in concessionaire-operated lodging. |
+| `miscellaneous_overnight_stays` | `int64` | Overnight stays classified by NPS as miscellaneous. |
+| `non_recreation_overnight_stays` | `int64` | Overnight stays classified as non-recreational. |
+| `visitor_hours_recreation_plus_non_recreation` | `int64` | Combined recreational and non-recreational visitor hours. |
+| `non_recreation_visits` | `int64` | Visits classified as non-recreational. |
+| `non_recreation_visitor_hours` | `int64` | Non-recreational visitor hours. |
+| `total_overnight_stays` | `int64` | Total overnight stays as reported by NPS. |
+| `recreation_visits` | `int64` | Visits classified as recreational. |
+| `recreation_visitor_hours` | `int64` | Recreational visitor hours. |
+| `nps_operated_campground_rv_overnight_stays` | `int64` | RV overnight stays in NPS-operated campgrounds. |
+| `nps_operated_campground_tent_overnight_stays` | `int64` | Tent overnight stays in NPS-operated campgrounds. |
+| `nps_operated_campground_overnight_stays_tent_plus_rv` | `int64` | Combined tent and RV overnight stays in NPS-operated campgrounds. |
+| `total_visits_recreation_plus_non_recreation` | `int64` | Combined recreational and non-recreational visits. |
+
+The other 18 columns are documented under Original Weather Variables and Engineered Weather Features above. All 18 have data type `float64` in the prepared Parquet dataset. Together, these sections define all 37 variables. See the [official NPS metadata](https://irma.nps.gov/DataStore/Reference/Profile/2317666) for source-specific definitions.
 
 ### Loading the Dataset for Analysis
 
@@ -262,6 +274,8 @@ Resolving these issues would require substantial additional research, data valid
 As a result, entrance fee data were excluded from the final dataset. Admission prices remain a potential explanatory variable that could be incorporated into future research. Their exclusion should be considered when interpreting long-term visitation trends and relationships between weather and visitation.
 
 ## Data Sources
+
+**Collection period:** Early December 2026 (approximate, based on the project development timeline). Exact original access dates for individual source files were not recorded in the available documentation. The prepared dataset covers January 1979 through December 2025.
 
 ### National Park Service (NPS)
 
